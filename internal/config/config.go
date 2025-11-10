@@ -3,6 +3,7 @@ package config
 import (
 	"flag"
 	"fmt"
+	"github.com/Avito-courses/course-go-avito-zxchelik.git/pkg/logger"
 	"github.com/ilyakaznacheev/cleanenv"
 	"github.com/joho/godotenv"
 	"log"
@@ -11,24 +12,29 @@ import (
 )
 
 type Config struct {
-	Env      string `yaml:"env" env-default:"local" env-required:"true"`
+	Env      logger.EnvString `yaml:"env" env-default:"local" env-required:"true"`
 	Postgres `yaml:"postgres"`
 	Server   `yaml:"server"`
 }
 
 type Postgres struct {
-	Host     string `yaml:"host" env-default:"localhost" env-required:"true"`
-	Port     string `yaml:"port" env-default:"5432" env-required:"true"`
-	Username string `yaml:"user" env-default:"postgres" env-required:"true"`
-	Password string `yaml:"password" env-default:"postgres" env-required:"true"`
+	Host     string `yaml:"host" env:"POSTGRES_HOST" env-required:"true"`
+	Port     string `yaml:"port" env:"POSTGRES_PORT" env-required:"true"`
+	Username string `yaml:"user" env:"POSTGRES_USER" env-required:"true"`
+	Password string `yaml:"password" env:"POSTGRES_PASSWORD" env-required:"true"`
+	Database string `yaml:"database" env:"POSTGRES_DB" env-required:"true"`
+}
+
+func (p *Postgres) DSN() string {
+	return fmt.Sprintf("postgres://%s:%s@%s:%s/%s", p.Username, p.Password, p.Host, p.Port, p.Database)
 }
 
 type Server struct {
-	Host            string        `yaml:"host" env:"HOST" env-default:"localhost" env-required:"true"`
-	Port            int           `yaml:"port" env:"PORT" env-default:"8000" env-required:"true"`
-	Timeout         time.Duration `yaml:"timeout" env-default:"5s"`
-	IdleTimeout     time.Duration `yaml:"idle_timeout" env-default:"60s"`
-	ShutdownTimeout time.Duration `yaml:"shutdown_timeout" env-default:"5s"`
+	Host            string        `yaml:"host" env:"HOST" env-required:"true"`
+	Port            int           `yaml:"port" env:"PORT"  env-required:"true"`
+	Timeout         time.Duration `yaml:"timeout"`
+	IdleTimeout     time.Duration `yaml:"idle_timeout"`
+	ShutdownTimeout time.Duration `yaml:"shutdown_timeout"`
 }
 
 func (s *Server) Address() string {
@@ -40,7 +46,7 @@ func MustLoad() *Config {
 
 	configPath := os.Getenv("CONFIG_PATH")
 	if configPath == "" {
-		log.Fatal("CONFIG_PATH environment variable not set")
+		configPath = "configs/server/default.yaml"
 	}
 
 	if _, err := os.Stat(configPath); os.IsNotExist(err) {

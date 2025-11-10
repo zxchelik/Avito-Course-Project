@@ -10,3 +10,4 @@ postgres:
   port: 5432
   user: "postgres"
   password: "rootroot"
+  database: "service-courier"

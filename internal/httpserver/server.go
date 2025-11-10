@@ -1,4 +1,4 @@
-package http
+package httpserver
 
 import (
 	"github.com/Avito-courses/course-go-avito-zxchelik.git/internal/config"

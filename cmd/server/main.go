@@ -5,22 +5,15 @@ import (
 	"errors"
 	"fmt"
 	"github.com/Avito-courses/course-go-avito-zxchelik.git/internal/config"
-	server "github.com/Avito-courses/course-go-avito-zxchelik.git/internal/infrastructure/http"
-	"github.com/Avito-courses/course-go-avito-zxchelik.git/internal/interfaces/healthcheck"
-	"github.com/Avito-courses/course-go-avito-zxchelik.git/internal/interfaces/ping"
+	"github.com/Avito-courses/course-go-avito-zxchelik.git/internal/handler"
+	"github.com/Avito-courses/course-go-avito-zxchelik.git/internal/httpserver"
 	"github.com/Avito-courses/course-go-avito-zxchelik.git/pkg/logger"
-	"github.com/go-chi/chi"
+	"github.com/jackc/pgx/v5/pgxpool"
 	"log/slog"
 	"net/http"
 	"os/signal"
 	"syscall"
 	"time"
-)
-
-const (
-	envLocal = "local"
-	envProd  = "prod"
-	envDev   = "dev"
 )
 
 type User struct {
@@ -36,16 +29,20 @@ func main() {
 
 	log := logger.New(cfg.Env)
 
-	r := chi.NewRouter()
-	// Создание роутеров
-	pingHandler := ping.NewHandler()
-	healthHandler := healthcheck.NewHandler()
+	pool, err := pgxpool.New(context.Background(), cfg.DSN())
+	if err != nil {
+		log.Error("failed to create pgxpool", slog.String("error", err.Error()))
+		return
+	}
+	// Закрываем пул при завершении
+	defer func() {
+		log.Info("closing pgxpool")
+		pool.Close()
+	}()
 
-	// Регистрация роутеров
-	pingHandler.RegisterRoutes(r)
-	healthHandler.RegisterRoutes(r)
+	r := handler.NewHandlers(pool)
 
-	httpServer := server.NewServer(r, cfg)
+	httpServer := httpserver.NewServer(r, cfg)
 
 	// Контекст завершится при получении SIGINT или SIGTERM
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
@@ -54,7 +51,7 @@ func main() {
 	// Запускаем сервер в горутине
 	errCh := make(chan error, 1)
 	go func() {
-		log.Info("starting server", slog.String("env", cfg.Env), slog.String("address", cfg.Address()))
+		log.Info("starting server", slog.String("env", string(cfg.Env)), slog.String("address", cfg.Address()))
 		if err := httpServer.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
 			errCh <- err
 		}

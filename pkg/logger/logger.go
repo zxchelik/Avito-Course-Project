@@ -5,9 +5,17 @@ import (
 	"os"
 )
 
+type EnvString string
+
+const (
+	envLocal EnvString = "local"
+	envProd  EnvString = "prod"
+	envDev   EnvString = "dev"
+)
+
 // New создаёт и возвращает *slog.Logger в зависимости от env.
 // env: "local" -> TextHandler debug, "dev" -> JSON debug, "prod" -> JSON info.
-func New(env string) *slog.Logger {
+func New(env EnvString) *slog.Logger {
 	var l *slog.Logger
 
 	switch env {
