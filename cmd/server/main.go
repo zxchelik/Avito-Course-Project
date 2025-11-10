@@ -3,7 +3,6 @@ package main
 import (
 	"context"
 	"errors"
-	"fmt"
 	"github.com/Avito-courses/course-go-avito-zxchelik.git/internal/config"
 	"github.com/Avito-courses/course-go-avito-zxchelik.git/internal/handler"
 	"github.com/Avito-courses/course-go-avito-zxchelik.git/internal/httpserver"
@@ -15,14 +14,6 @@ import (
 	"syscall"
 	"time"
 )
-
-type User struct {
-	id int
-}
-
-func (u User) ID() {
-	fmt.Println(u.id)
-}
 
 func main() {
 	cfg := config.MustLoad()
