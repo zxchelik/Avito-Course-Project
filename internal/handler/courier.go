@@ -28,7 +28,6 @@ func (c *CourierController) RegisterRoutes(r chi.Router) {
 	r.Put("/courier", c.Update)   // Обновление
 }
 
-// --- Create ---
 func (c *CourierController) Create(w http.ResponseWriter, r *http.Request) {
 	var data model.CourierCreate
 	if err := json.NewDecoder(r.Body).Decode(&data); err != nil {
@@ -52,7 +51,6 @@ func (c *CourierController) Create(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusCreated, created)
 }
 
-// --- Get ---
 func (c *CourierController) Get(w http.ResponseWriter, r *http.Request) {
 	id, err := parseID(chi.URLParam(r, "id"))
 	if err != nil {
@@ -74,7 +72,6 @@ func (c *CourierController) Get(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, courier)
 }
 
-// --- GetAll ---
 func (c *CourierController) GetAll(w http.ResponseWriter, r *http.Request) {
 	couriers, err := c.service.GetAll(r.Context())
 	if err != nil {
@@ -85,7 +82,6 @@ func (c *CourierController) GetAll(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, couriers)
 }
 
-// --- Update ---
 func (c *CourierController) Update(w http.ResponseWriter, r *http.Request) {
 	var data model.CourierUpdate
 	if err := json.NewDecoder(r.Body).Decode(&data); err != nil {

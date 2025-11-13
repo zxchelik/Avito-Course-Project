@@ -11,3 +11,8 @@ postgres:
   user: "postgres"
   password: "rootroot"
   database: "service-courier"
+  maxConns: 20
+  minConns: 5
+  maxConnLifetime: 1h
+  maxConnIdleTime: 30m
+  healthCheckPeriod: 60s
