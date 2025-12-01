@@ -1,4 +1,4 @@
-package config
+package application
 
 import (
 	"flag"
@@ -18,11 +18,16 @@ type Config struct {
 }
 
 type Postgres struct {
-	Host     string `yaml:"host" env:"POSTGRES_HOST" env-required:"true"`
-	Port     string `yaml:"port" env:"POSTGRES_PORT" env-required:"true"`
-	Username string `yaml:"user" env:"POSTGRES_USER" env-required:"true"`
-	Password string `yaml:"password" env:"POSTGRES_PASSWORD" env-required:"true"`
-	Database string `yaml:"database" env:"POSTGRES_DB" env-required:"true"`
+	Host              string        `yaml:"host" env:"POSTGRES_HOST" env-required:"true"`
+	Port              string        `yaml:"port" env:"POSTGRES_PORT" env-required:"true"`
+	Username          string        `yaml:"user" env:"POSTGRES_USER" env-required:"true"`
+	Password          string        `yaml:"password" env:"POSTGRES_PASSWORD" env-required:"true"`
+	Database          string        `yaml:"database" env:"POSTGRES_DB" env-required:"true"`
+	MaxConns          int32         `yaml:"maxConns" env-required:"true"`
+	MinConns          int32         `yaml:"minConns" env-required:"true"`
+	MaxConnLifetime   time.Duration `yaml:"maxConnLifetime" env-required:"true"`
+	MaxConnIdleTime   time.Duration `yaml:"maxConnIdleTime" env-required:"true"`
+	HealthCheckPeriod time.Duration `yaml:"healthCheckPeriod" env-required:"true"`
 }
 
 func (p *Postgres) DSN() string {

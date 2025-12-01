@@ -13,31 +13,31 @@ const (
 )
 
 type Courier struct {
-	ID        int           `json:"id"`
-	Name      string        `json:"name"`
-	Phone     string        `json:"phone"`
-	Status    CourierStatus `json:"status"`
-	CreatedAt time.Time     `json:"-"`
-	UpdatedAt time.Time     `json:"-"`
+	ID        int
+	Name      string
+	Phone     string
+	Status    CourierStatus
+	CreatedAt time.Time
+	UpdatedAt time.Time
 }
 
 type CourierDB struct {
-	ID        int           `json:"id"`
-	Name      string        `json:"name"`
-	Phone     string        `json:"phone"`
-	Status    CourierStatus `json:"status"`
-	CreatedAt time.Time     `json:"created_at,omitempty"`
-	UpdatedAt time.Time     `json:"updated_at,omitempty"`
+	ID        int
+	Name      string
+	Phone     string
+	Status    CourierStatus
+	CreatedAt time.Time
+	UpdatedAt time.Time
 }
 
 type CourierCreate struct {
-	Name  string `json:"name"`
-	Phone string `json:"phone"`
+	Name  string
+	Phone string
 }
 
 type CourierUpdate struct {
-	ID     int           `json:"id"`
-	Name   string        `json:"name"`
-	Phone  string        `json:"phone"`
-	Status CourierStatus `json:"status"`
+	ID     int
+	Name   string
+	Phone  string
+	Status CourierStatus
 }

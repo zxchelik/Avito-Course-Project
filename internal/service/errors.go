@@ -1,10 +1,13 @@
 package service
 
-import "errors"
+import (
+	"errors"
+	"github.com/Avito-courses/course-go-avito-zxchelik.git/internal/model"
+)
 
 var (
-	ErrCourierNotFound = errors.New("courier not found")
-	ErrPhoneExists     = errors.New("phone already exists")
+	ErrCourierNotFound = model.ErrCourierNotFound
+	ErrPhoneExists     = model.ErrPhoneExists
 	ErrArgumentMissing = errors.New("name and phone are required")
 	ErrInvalidId       = errors.New("invalid id")
 )
