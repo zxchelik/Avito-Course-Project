@@ -42,7 +42,7 @@ func (repo *CourierRepository) Create(ctx context.Context, courier *model.Courie
 	err = repo.pool.QueryRow(ctx, query, args...).Scan(&result.ID, &result.Name, &result.Phone, &result.Status)
 	if err != nil {
 		if strings.Contains(err.Error(), "duplicate key value") {
-			return nil, ErrPhoneExists
+			return nil, model.ErrPhoneExists
 		}
 		return nil, err
 	}
@@ -66,7 +66,7 @@ func (repo *CourierRepository) Get(ctx context.Context, id int) (*model.CourierD
 	err = repo.pool.QueryRow(ctx, query, args...).Scan(&result.ID, &result.Name, &result.Phone, &result.Status)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
-			return nil, ErrCourierNotFound
+			return nil, model.ErrCourierNotFound
 		}
 		return nil, err
 	}
@@ -125,10 +125,10 @@ func (repo *CourierRepository) Update(ctx context.Context, courier *model.Courie
 	)
 	if err != nil {
 		if strings.Contains(err.Error(), "duplicate key value") {
-			return nil, ErrPhoneExists
+			return nil, model.ErrPhoneExists
 		}
 		if errors.Is(err, pgx.ErrNoRows) {
-			return nil, ErrCourierNotFound
+			return nil, model.ErrCourierNotFound
 		}
 		return nil, err
 	}

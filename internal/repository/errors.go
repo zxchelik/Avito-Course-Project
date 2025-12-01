@@ -1,8 +1,8 @@
 package repository
 
-import "errors"
+import "github.com/Avito-courses/course-go-avito-zxchelik.git/internal/model"
 
 var (
-	ErrCourierNotFound = errors.New("courier not found")
-	ErrPhoneExists     = errors.New("prone already exists")
+	ErrCourierNotFound = model.ErrCourierNotFound
+	ErrPhoneExists     = model.ErrPhoneExists
 )
