@@ -40,6 +40,7 @@ type Server struct {
 	Timeout         time.Duration `yaml:"timeout"`
 	IdleTimeout     time.Duration `yaml:"idle_timeout"`
 	ShutdownTimeout time.Duration `yaml:"shutdown_timeout"`
+	DeliveryCheck   time.Duration `yaml:"delivery_check_interval" env:"DELIVERY_CHECK_INTERVAL"`
 }
 
 func (s *Server) Address() string {
@@ -73,6 +74,9 @@ func MustLoad() *Config {
 
 	config.Server.Port = *portFlag
 	config.Server.Host = *hostFlag
+	if config.Server.DeliveryCheck == 0 {
+		config.Server.DeliveryCheck = 10 * time.Second
+	}
 
 	return &config
 }

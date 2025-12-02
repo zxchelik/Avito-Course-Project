@@ -6,8 +6,8 @@ import (
 )
 
 type courierService interface {
-	Create(ctx context.Context, data model.CourierCreate) (*model.CourierDB, error)
-	Get(ctx context.Context, id int) (*model.CourierDB, error)
-	GetAll(ctx context.Context) ([]*model.CourierDB, error)
-	Update(ctx context.Context, data model.CourierUpdate) (*model.CourierDB, error)
+	Create(ctx context.Context, data model.CourierCreate) (*model.Courier, error)
+	Get(ctx context.Context, id int) (*model.Courier, error)
+	GetAll(ctx context.Context) ([]*model.Courier, error)
+	Update(ctx context.Context, data model.CourierUpdate) (*model.Courier, error)
 }

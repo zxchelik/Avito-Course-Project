@@ -39,6 +39,8 @@ func (c *CourierController) Create(w http.ResponseWriter, r *http.Request) {
 		switch {
 		case errors.Is(err, courierservice.ErrArgumentMissing):
 			http.Error(w, err.Error(), http.StatusBadRequest)
+		case errors.Is(err, courierservice.ErrInvalidTransportType):
+			http.Error(w, err.Error(), http.StatusBadRequest)
 		case errors.Is(err, courierservice.ErrPhoneExists):
 			http.Error(w, err.Error(), http.StatusConflict)
 		default:
@@ -92,6 +94,8 @@ func (c *CourierController) Update(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		switch {
 		case errors.Is(err, courierservice.ErrArgumentMissing):
+			http.Error(w, err.Error(), http.StatusBadRequest)
+		case errors.Is(err, courierservice.ErrInvalidTransportType):
 			http.Error(w, err.Error(), http.StatusBadRequest)
 		case errors.Is(err, courierservice.ErrCourierNotFound):
 			http.Error(w, err.Error(), http.StatusNotFound)
