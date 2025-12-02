@@ -1,4 +1,4 @@
-package repository
+package courier
 
 import "github.com/Avito-courses/course-go-avito-zxchelik.git/internal/model"
 

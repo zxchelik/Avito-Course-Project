@@ -1,10 +1,10 @@
 package httpserver
 
 import (
-	"github.com/Avito-courses/course-go-avito-zxchelik.git/internal/handler"
+	courierhandler "github.com/Avito-courses/course-go-avito-zxchelik.git/internal/handler/courier"
 	"github.com/Avito-courses/course-go-avito-zxchelik.git/internal/handler/status"
-	"github.com/Avito-courses/course-go-avito-zxchelik.git/internal/repository"
-	"github.com/Avito-courses/course-go-avito-zxchelik.git/internal/service"
+	courierrepo "github.com/Avito-courses/course-go-avito-zxchelik.git/internal/repository/courier"
+	courierservice "github.com/Avito-courses/course-go-avito-zxchelik.git/internal/service/courier"
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -17,9 +17,9 @@ func SetupRouter(pool *pgxpool.Pool) *chi.Mux {
 	r.Head("/healthcheck", statusHandler.HealthCheck)
 	r.Get("/ping", statusHandler.Ping)
 
-	courierController := handler.NewCourierController(
-		service.NewCourierService(
-			repository.NewCourierRepository(pool),
+	courierController := courierhandler.NewCourierController(
+		courierservice.NewCourierService(
+			courierrepo.NewCourierRepository(pool),
 		),
 	)
 	courierController.RegisterRoutes(r)

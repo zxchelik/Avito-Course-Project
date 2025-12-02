@@ -1,4 +1,4 @@
-package handler
+package courier
 
 import (
 	"context"
