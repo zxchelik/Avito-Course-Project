@@ -1,6 +1,8 @@
 package httpserver
 
 import (
+	"io"
+	"log/slog"
 	"net/http"
 	"net/http/httptest"
 	"testing"
@@ -16,7 +18,8 @@ func TestSetupRouter_Routes(t *testing.T) {
 	// Use nil repos/factory because handlers are not invoked in this test.
 	courierSvc := courier.NewCourierService(nil)
 	deliverySvc := delivery.NewService(nil, nil, nil, nil, nil)
-	r := SetupRouter(courierSvc, deliverySvc)
+	log := slog.New(slog.NewTextHandler(io.Discard, nil))
+	r := SetupRouter(courierSvc, deliverySvc, log)
 
 	req := httptest.NewRequest(http.MethodGet, "/ping", nil)
 	w := httptest.NewRecorder()

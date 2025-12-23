@@ -46,7 +46,7 @@ func NewServer() (*Server, error) {
 	courierService := courierservice.NewCourierService(courierRepo)
 	deliveryService := deliveryservice.NewService(db.Pool, courierRepo, deliveryRepo, deliveryservice.NewDeliveryTimeFactory(), log)
 
-	router := SetupRouter(courierService, deliveryService)
+	router := SetupRouter(courierService, deliveryService, log)
 
 	gatewayCtx, cancel := context.WithTimeout(context.Background(), cfg.Timeout)
 	defer cancel()
