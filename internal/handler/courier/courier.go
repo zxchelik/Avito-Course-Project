@@ -1,10 +1,9 @@
-package handler
+package courier
 
 import (
 	"encoding/json"
 	"errors"
-	"github.com/Avito-courses/course-go-avito-zxchelik.git/internal/model"
-	"github.com/Avito-courses/course-go-avito-zxchelik.git/internal/service"
+	courierservice "github.com/Avito-courses/course-go-avito-zxchelik.git/internal/service/courier"
 	"github.com/go-chi/chi/v5"
 	"net/http"
 	"strconv"
@@ -38,9 +37,11 @@ func (c *CourierController) Create(w http.ResponseWriter, r *http.Request) {
 	created, err := c.service.Create(r.Context(), request.toModel())
 	if err != nil {
 		switch {
-		case errors.Is(err, service.ErrArgumentMissing):
+		case errors.Is(err, courierservice.ErrArgumentMissing):
 			http.Error(w, err.Error(), http.StatusBadRequest)
-		case errors.Is(err, service.ErrPhoneExists):
+		case errors.Is(err, courierservice.ErrInvalidTransportType):
+			http.Error(w, err.Error(), http.StatusBadRequest)
+		case errors.Is(err, courierservice.ErrPhoneExists):
 			http.Error(w, err.Error(), http.StatusConflict)
 		default:
 			http.Error(w, err.Error(), http.StatusInternalServerError)
@@ -54,14 +55,14 @@ func (c *CourierController) Create(w http.ResponseWriter, r *http.Request) {
 func (c *CourierController) Get(w http.ResponseWriter, r *http.Request) {
 	id, err := parseID(chi.URLParam(r, "id"))
 	if err != nil {
-		http.Error(w, service.ErrInvalidId.Error(), http.StatusBadRequest)
+		http.Error(w, courierservice.ErrInvalidId.Error(), http.StatusBadRequest)
 		return
 	}
 
 	courier, err := c.service.Get(r.Context(), id)
 	if err != nil {
 		switch {
-		case errors.Is(err, service.ErrCourierNotFound):
+		case errors.Is(err, courierservice.ErrCourierNotFound):
 			http.Error(w, err.Error(), http.StatusNotFound)
 		default:
 			http.Error(w, err.Error(), http.StatusInternalServerError)
@@ -92,11 +93,13 @@ func (c *CourierController) Update(w http.ResponseWriter, r *http.Request) {
 	updated, err := c.service.Update(r.Context(), request.toModel())
 	if err != nil {
 		switch {
-		case errors.Is(err, service.ErrArgumentMissing):
+		case errors.Is(err, courierservice.ErrArgumentMissing):
 			http.Error(w, err.Error(), http.StatusBadRequest)
-		case errors.Is(err, service.ErrCourierNotFound):
+		case errors.Is(err, courierservice.ErrInvalidTransportType):
+			http.Error(w, err.Error(), http.StatusBadRequest)
+		case errors.Is(err, courierservice.ErrCourierNotFound):
 			http.Error(w, err.Error(), http.StatusNotFound)
-		case errors.Is(err, service.ErrPhoneExists):
+		case errors.Is(err, courierservice.ErrPhoneExists):
 			http.Error(w, err.Error(), http.StatusConflict)
 		default:
 			http.Error(w, err.Error(), http.StatusInternalServerError)
@@ -109,62 +112,10 @@ func (c *CourierController) Update(w http.ResponseWriter, r *http.Request) {
 
 // --- Helpers ---
 
-type courierCreateRequest struct {
-	Name  string `json:"name"`
-	Phone string `json:"phone"`
-}
-
-func (r courierCreateRequest) toModel() model.CourierCreate {
-	return model.CourierCreate{
-		Name:  r.Name,
-		Phone: r.Phone,
-	}
-}
-
-type courierUpdateRequest struct {
-	ID     int                 `json:"id"`
-	Name   string              `json:"name"`
-	Phone  string              `json:"phone"`
-	Status model.CourierStatus `json:"status"`
-}
-
-func (r courierUpdateRequest) toModel() model.CourierUpdate {
-	return model.CourierUpdate{
-		ID:     r.ID,
-		Name:   r.Name,
-		Phone:  r.Phone,
-		Status: r.Status,
-	}
-}
-
-type courierResponse struct {
-	ID     int                 `json:"id"`
-	Name   string              `json:"name"`
-	Phone  string              `json:"phone"`
-	Status model.CourierStatus `json:"status"`
-}
-
-func newCourierResponse(courier *model.CourierDB) courierResponse {
-	return courierResponse{
-		ID:     courier.ID,
-		Name:   courier.Name,
-		Phone:  courier.Phone,
-		Status: courier.Status,
-	}
-}
-
-func newCourierResponseList(couriers []*model.CourierDB) []courierResponse {
-	result := make([]courierResponse, 0, len(couriers))
-	for _, courier := range couriers {
-		result = append(result, newCourierResponse(courier))
-	}
-	return result
-}
-
 func parseID(idStr string) (int, error) {
 	id, err := strconv.Atoi(idStr)
 	if err != nil || id <= 0 {
-		return 0, service.ErrInvalidId
+		return 0, courierservice.ErrInvalidId
 	}
 	return id, nil
 }
