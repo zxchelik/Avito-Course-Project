@@ -12,9 +12,10 @@ import (
 )
 
 type Config struct {
-	Env      logger.EnvString `yaml:"env" env-default:"local" env-required:"true"`
-	Postgres `yaml:"postgres"`
-	Server   `yaml:"server"`
+	Env          logger.EnvString `yaml:"env" env-default:"local" env-required:"true"`
+	Postgres     `yaml:"postgres"`
+	Server       `yaml:"server"`
+	OrderGateway `yaml:"order_gateway"`
 }
 
 type Postgres struct {
@@ -45,6 +46,10 @@ type Server struct {
 
 func (s *Server) Address() string {
 	return fmt.Sprintf("%s:%d", s.Host, s.Port)
+}
+
+type OrderGateway struct {
+	GRPCAddress string `yaml:"grpc_address" env:"ORDER_SERVICE_GRPC_ADDR" env-default:"localhost:50051"`
 }
 
 func MustLoad() *Config {
