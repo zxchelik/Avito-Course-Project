@@ -134,6 +134,21 @@ func (mr *MockdeliveryRepositoryMockRecorder) DeleteByOrderID(ctx, tx, orderID i
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DeleteByOrderID", reflect.TypeOf((*MockdeliveryRepository)(nil).DeleteByOrderID), ctx, tx, orderID)
 }
 
+// GetByOrderID mocks base method.
+func (m *MockdeliveryRepository) GetByOrderID(ctx context.Context, tx v5.Tx, orderID string) (*model.Delivery, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetByOrderID", ctx, tx, orderID)
+	ret0, _ := ret[0].(*model.Delivery)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// GetByOrderID indicates an expected call of GetByOrderID.
+func (mr *MockdeliveryRepositoryMockRecorder) GetByOrderID(ctx, tx, orderID interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetByOrderID", reflect.TypeOf((*MockdeliveryRepository)(nil).GetByOrderID), ctx, tx, orderID)
+}
+
 // MockdeadlineFactory is a mock of deadlineFactory interface.
 type MockdeadlineFactory struct {
 	ctrl     *gomock.Controller

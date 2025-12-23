@@ -208,7 +208,10 @@ UPDATE couriers
 SET status = $1, updated_at = NOW()
 WHERE status = $2
   AND id IN (
-      SELECT courier_id FROM delivery WHERE deadline < $3
+      SELECT courier_id
+      FROM delivery
+      GROUP BY courier_id
+      HAVING MAX(deadline) < $3
   )
 `
 	tag, err := repo.pool.Exec(ctx, query, model.CourierStatusAvailable, model.CourierStatusBusy, now)
