@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"github.com/Avito-courses/course-go-avito-zxchelik.git/internal/application"
 	ordergateway "github.com/Avito-courses/course-go-avito-zxchelik.git/internal/gateway/order"
-	orderstatus "github.com/Avito-courses/course-go-avito-zxchelik.git/internal/gateway/orderstatus"
 	courierrepo "github.com/Avito-courses/course-go-avito-zxchelik.git/internal/repository/courier"
 	deliveryrepo "github.com/Avito-courses/course-go-avito-zxchelik.git/internal/repository/delivery"
 	courierservice "github.com/Avito-courses/course-go-avito-zxchelik.git/internal/service/courier"
@@ -57,13 +56,7 @@ func NewServer() (*Server, error) {
 	}
 	orderWorker := orderassigner.New(orderGateway, deliveryService, log, 5*time.Second)
 
-	httpBaseURL := fmt.Sprintf("http://%s:%d", cfg.OrderGateway.Host, cfg.OrderGateway.HTTPPort)
-	orderStatusGateway, err := orderstatus.NewClient(httpBaseURL, cfg.Timeout)
-	if err != nil {
-		return nil, err
-	}
-
-	orderEventProcessor := orderevents.NewProcessor(orderStatusGateway, deliveryService, log, cfg.OrderGateway.VerifyStatus)
+	orderEventProcessor := orderevents.NewProcessor(orderGateway, deliveryService, log, cfg.OrderGateway.VerifyStatus)
 
 	var kafkaConsumer *transportkafka.Consumer
 	if cfg.Kafka.Enabled {

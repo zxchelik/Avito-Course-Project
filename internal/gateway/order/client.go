@@ -3,10 +3,11 @@ package order
 import (
 	"context"
 	"errors"
+	"github.com/Avito-courses/course-go-avito-zxchelik.git/pkg/proto"
 	"log/slog"
+	"sync"
 	"time"
 
-	pb "github.com/Avito-courses/course-go-avito-zxchelik.git/internal/proto"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"
 	"google.golang.org/protobuf/types/known/timestamppb"
@@ -23,9 +24,11 @@ type Gateway interface {
 }
 
 type Client struct {
-	conn   *grpc.ClientConn
-	client pb.OrdersServiceClient
-	log    *slog.Logger
+	conn        *grpc.ClientConn
+	client      proto.OrdersServiceClient
+	log         *slog.Logger
+	connectOnce sync.Once
+	connectErr  error
 }
 
 func NewClient(ctx context.Context, addr string, log *slog.Logger) (*Client, error) {
@@ -37,11 +40,10 @@ func NewClient(ctx context.Context, addr string, log *slog.Logger) (*Client, err
 	if err != nil {
 		return nil, err
 	}
-	conn.Connect()
 
 	return &Client{
 		conn:   conn,
-		client: pb.NewOrdersServiceClient(conn),
+		client: proto.NewOrdersServiceClient(conn),
 		log:    log,
 	}, nil
 }
@@ -54,12 +56,16 @@ func (c *Client) Close() error {
 }
 
 func (c *Client) ListFrom(ctx context.Context, from time.Time) ([]Order, error) {
+	if err := c.ensureConnected(); err != nil {
+		return nil, err
+	}
+
 	var ts *timestamppb.Timestamp
 	if !from.IsZero() {
 		ts = timestamppb.New(from.UTC())
 	}
 
-	resp, err := c.client.GetOrders(ctx, &pb.GetOrdersRequest{From: ts})
+	resp, err := c.client.GetOrders(ctx, &proto.GetOrdersRequest{From: ts})
 	if err != nil {
 		return nil, err
 	}
@@ -83,4 +89,35 @@ func (c *Client) ListFrom(ctx context.Context, from time.Time) ([]Order, error) 
 	}
 
 	return orders, nil
+}
+
+func (c *Client) GetStatus(ctx context.Context, orderID string) (string, error) {
+	if orderID == "" {
+		return "", errors.New("order_id is empty")
+	}
+	if err := c.ensureConnected(); err != nil {
+		return "", err
+	}
+
+	resp, err := c.client.GetOrderById(ctx, &proto.GetOrderByIdRequest{Id: orderID})
+	if err != nil {
+		return "", err
+	}
+	if resp == nil || resp.Order == nil {
+		return "", errors.New("order not found")
+	}
+	if resp.Order.Status == "" {
+		return "", errors.New("order status is empty")
+	}
+	return resp.Order.Status, nil
+}
+
+func (c *Client) ensureConnected() error {
+	if c.conn == nil {
+		return errors.New("order gateway connection is nil")
+	}
+	c.connectOnce.Do(func() {
+		c.connectErr = c.conn.Connect()
+	})
+	return c.connectErr
 }

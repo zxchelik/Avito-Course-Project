@@ -63,14 +63,23 @@ func NewConsumer(cfg Config, handler Handler, log *slog.Logger) (*Consumer, erro
 
 func (c *Consumer) Run(ctx context.Context) error {
 	for {
+		select {
+		case <-ctx.Done():
+			return ctx.Err()
+		default:
+		}
+
 		if err := c.group.Consume(ctx, []string{c.topic}, c); err != nil {
 			if ctx.Err() != nil {
 				return ctx.Err()
 			}
 			return err
 		}
-		if ctx.Err() != nil {
+
+		select {
+		case <-ctx.Done():
 			return ctx.Err()
+		default:
 		}
 	}
 }
