@@ -71,6 +71,7 @@ func startPostgres(t *testing.T) (testcontainers.Container, *pgxpool.Pool) {
 		t.Fatalf("failed to create pool: %v", err)
 	}
 
+	waitForPostgres(t, ctx, pool)
 	applyMigrations(t, ctx, pool)
 
 	t.Cleanup(func() {
@@ -79,6 +80,21 @@ func startPostgres(t *testing.T) (testcontainers.Container, *pgxpool.Pool) {
 	})
 
 	return container, pool
+}
+
+func waitForPostgres(t *testing.T, ctx context.Context, pool *pgxpool.Pool) {
+	t.Helper()
+
+	deadline := time.Now().Add(15 * time.Second)
+	for {
+		if err := pool.Ping(ctx); err == nil {
+			return
+		}
+		if time.Now().After(deadline) {
+			t.Fatalf("postgres not ready before deadline")
+		}
+		time.Sleep(250 * time.Millisecond)
+	}
 }
 
 func applyMigrations(t *testing.T, ctx context.Context, pool *pgxpool.Pool) {
