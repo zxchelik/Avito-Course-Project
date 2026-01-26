@@ -10,6 +10,24 @@ services:
       - pgdata:/var/lib/postgresql/data
     ports:
       - "${POSTGRES_PORT}:5432"
+    networks:
+      - infrastructure_default
+
+  service-courier:
+    build: .
+    ports:
+      - "${COURIER_PORT}:${LOCALHOST}"
+    env_file:
+      - .env
+    networks:
+      - infrastructure_default
+    volumes:
+      - ./configs:/configs
 
 volumes:
   pgdata:
+
+
+networks:
+  infrastructure_default:
+    external: true

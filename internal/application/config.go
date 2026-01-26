@@ -12,9 +12,12 @@ import (
 )
 
 type Config struct {
-	Env      logger.EnvString `yaml:"env" env-default:"local" env-required:"true"`
-	Postgres `yaml:"postgres"`
-	Server   `yaml:"server"`
+	Env          logger.EnvString `yaml:"env" env-default:"local" env-required:"true"`
+	Postgres     `yaml:"postgres"`
+	Server       `yaml:"server"`
+	OrderGateway `yaml:"order_gateway"`
+	Kafka        `yaml:"kafka"`
+	Features     `yaml:"features"`
 }
 
 type Postgres struct {
@@ -45,6 +48,24 @@ type Server struct {
 
 func (s *Server) Address() string {
 	return fmt.Sprintf("%s:%d", s.Host, s.Port)
+}
+
+type OrderGateway struct {
+	Host         string `yaml:"host" env:"ORDER_SERVICE_HOST" env-default:"localhost"`
+	GRPCPort     int    `yaml:"grpc_port" env:"ORDER_SERVICE_GRPC_PORT" env-default:"50051"`
+	HTTPPort     int    `yaml:"http_port" env:"ORDER_SERVICE_HTTP_PORT" env-default:"8080"`
+	VerifyStatus bool   `yaml:"verify_status" env:"ORDER_GATEWAY_VERIFY_STATUS" env-default:"true"`
+}
+
+type Kafka struct {
+	Brokers       string `yaml:"brokers" env:"KAFKA_BROKERS" env-default:"localhost:9092"`
+	OrderTopic    string `yaml:"order_topic" env:"KAFKA_ORDER_TOPIC" env-default:"order.status.changed"`
+	ConsumerGroup string `yaml:"consumer_group" env:"KAFKA_CONSUMER_GROUP" env-default:"service-courier"`
+	Enabled       bool   `yaml:"enabled" env:"KAFKA_ENABLED" env-default:"true"`
+}
+
+type Features struct {
+	OrderPollingEnabled bool `yaml:"order_polling_enabled" env:"ORDER_POLLING_ENABLED" env-default:"false"`
 }
 
 func MustLoad() *Config {

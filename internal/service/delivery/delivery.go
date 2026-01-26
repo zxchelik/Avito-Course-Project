@@ -29,6 +29,11 @@ type UnassignResult struct {
 	CourierID int    `json:"courier_id"`
 }
 
+type ReleaseResult struct {
+	OrderID   string `json:"order_id"`
+	CourierID int    `json:"courier_id"`
+}
+
 func NewService(
 	pool txManager,
 	courierRepo courierRepository,
@@ -127,6 +132,41 @@ func (s *Service) Unassign(ctx context.Context, orderID string) (*UnassignResult
 	}
 
 	return &UnassignResult{
+		OrderID:   orderID,
+		CourierID: delivery.CourierID,
+	}, nil
+}
+
+func (s *Service) Release(ctx context.Context, orderID string) (*ReleaseResult, error) {
+	if orderID == "" {
+		return nil, ErrOrderIDRequired
+	}
+
+	tx, err := s.txManager.BeginTx(ctx, pgx.TxOptions{})
+	if err != nil {
+		return nil, err
+	}
+	defer tx.Rollback(ctx)
+
+	delivery, err := s.deliveryRepo.GetByOrderID(ctx, tx, orderID)
+	if err != nil {
+		switch {
+		case errors.Is(err, model.ErrDeliveryNotFound):
+			return nil, ErrDeliveryNotFound
+		default:
+			return nil, err
+		}
+	}
+
+	if err = s.courierRepo.UpdateStatus(ctx, tx, delivery.CourierID, model.CourierStatusAvailable); err != nil {
+		return nil, err
+	}
+
+	if err = tx.Commit(ctx); err != nil {
+		return nil, err
+	}
+
+	return &ReleaseResult{
 		OrderID:   orderID,
 		CourierID: delivery.CourierID,
 	}, nil

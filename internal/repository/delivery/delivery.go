@@ -81,3 +81,32 @@ func (r *DeliveryRepository) DeleteByOrderID(ctx context.Context, tx pgx.Tx, ord
 
 	return &result, nil
 }
+
+func (r *DeliveryRepository) GetByOrderID(ctx context.Context, tx pgx.Tx, orderID string) (*model.Delivery, error) {
+	var result model.Delivery
+
+	psql := sq.StatementBuilder.PlaceholderFormat(sq.Dollar)
+	query, args, err := psql.Select(idRow, courierRow, orderRow, assignedRow, deadlineRow).
+		From(tableDelivery).
+		Where(sq.Eq{orderRow: orderID}).
+		ToSql()
+	if err != nil {
+		return nil, err
+	}
+
+	err = tx.QueryRow(ctx, query, args...).Scan(
+		&result.ID,
+		&result.CourierID,
+		&result.OrderID,
+		&result.AssignedAt,
+		&result.Deadline,
+	)
+	if err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return nil, model.ErrDeliveryNotFound
+		}
+		return nil, err
+	}
+
+	return &result, nil
+}

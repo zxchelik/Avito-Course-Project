@@ -2,6 +2,7 @@
 include .env
 export $(shell sed 's/=.*//' .env)
 
+POSTGRES_HOST=127.0.0.1
 GOOSE_DRIVER = postgres
 GOOSE_DBSTRING = postgres://$(POSTGRES_USER):$(POSTGRES_PASSWORD)@$(POSTGRES_HOST):$(POSTGRES_PORT)/$(POSTGRES_DB)
 MIGRATIONS_DIR = migrations

@@ -16,6 +16,7 @@ type courierRepository interface {
 type deliveryRepository interface {
 	Create(ctx context.Context, tx pgx.Tx, delivery *model.Delivery) (*model.Delivery, error)
 	DeleteByOrderID(ctx context.Context, tx pgx.Tx, orderID string) (*model.Delivery, error)
+	GetByOrderID(ctx context.Context, tx pgx.Tx, orderID string) (*model.Delivery, error)
 }
 
 type deadlineFactory interface {
