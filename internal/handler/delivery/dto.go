@@ -1,8 +1,9 @@
 package delivery
 
 import (
-	deliveryservice "github.com/Avito-courses/course-go-avito-zxchelik.git/internal/service/delivery"
 	"time"
+
+	deliveryservice "github.com/Avito-courses/course-go-avito-zxchelik.git/internal/service/delivery"
 )
 
 type assignResponse struct {

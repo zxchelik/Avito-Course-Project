@@ -19,21 +19,21 @@ func New(env EnvString) *slog.Logger {
 	var l *slog.Logger
 
 	switch env {
-	case "local":
+	case envLocal:
 		l = slog.New(
 			slog.NewTextHandler(
 				os.Stdout,
 				&slog.HandlerOptions{Level: slog.LevelDebug},
 			),
 		)
-	case "dev":
+	case envDev:
 		l = slog.New(
 			slog.NewJSONHandler(
 				os.Stdout,
 				&slog.HandlerOptions{Level: slog.LevelDebug},
 			),
 		)
-	case "prod":
+	case envProd:
 		l = slog.New(
 			slog.NewJSONHandler(
 				os.Stdout,

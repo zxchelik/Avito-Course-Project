@@ -178,7 +178,7 @@ func TestCourierRepository_GetAvailableAndRelease(t *testing.T) {
 	if err != nil {
 		t.Fatalf("begin tx: %v", err)
 	}
-	defer tx.Rollback(ctx)
+	defer func() { _ = tx.Rollback(ctx) }()
 
 	available, err := repo.GetAvailableForUpdate(ctx, tx)
 	if err != nil {
@@ -252,7 +252,7 @@ func TestCourierRepository_ErrorCases(t *testing.T) {
 	}
 
 	tx, _ := pg.pool.Begin(ctx)
-	defer tx.Rollback(ctx)
+	defer func() { _ = tx.Rollback(ctx) }()
 	err = repo.UpdateStatus(ctx, tx, 999, model.CourierStatusBusy)
 	if !errors.Is(err, model.ErrCourierNotFound) {
 		t.Fatalf("expected ErrCourierNotFound for update status, got %v", err)

@@ -1,8 +1,9 @@
 package delivery
 
 import (
-	"github.com/Avito-courses/course-go-avito-zxchelik.git/internal/model"
 	"time"
+
+	"github.com/Avito-courses/course-go-avito-zxchelik.git/internal/model"
 )
 
 type DeliveryTimeFactory struct{}

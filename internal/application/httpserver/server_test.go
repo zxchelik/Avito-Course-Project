@@ -4,6 +4,7 @@ import (
 	"context"
 	"flag"
 	"io"
+	"log/slog"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -17,7 +18,6 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/testcontainers/testcontainers-go"
 	"github.com/testcontainers/testcontainers-go/wait"
-	"log/slog"
 )
 
 func startPostgres(t *testing.T) (testcontainers.Container, *pgxpool.Pool, string, string) {
@@ -78,6 +78,8 @@ server:
   idle_timeout: 1s
   shutdown_timeout: 1s
   delivery_check_interval: 1s
+kafka:
+  enabled: false
 `
 	if err := os.WriteFile(path, []byte(content), 0o600); err != nil {
 		t.Fatalf("write config: %v", err)
@@ -107,7 +109,7 @@ func TestNewServerAndShutdown(t *testing.T) {
 	defer func() { flag.CommandLine = origCmd }()
 
 	_ = os.Setenv("CONFIG_PATH", configPath)
-	defer os.Unsetenv("CONFIG_PATH")
+	defer func() { _ = os.Unsetenv("CONFIG_PATH") }()
 
 	srv, err := NewServer()
 	if err != nil {

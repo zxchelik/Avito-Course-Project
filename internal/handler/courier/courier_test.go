@@ -36,7 +36,7 @@ func TestCourierController_Create(t *testing.T) {
 		controller.Create(rec, req)
 
 		res := rec.Result()
-		defer res.Body.Close()
+		defer func() { _ = res.Body.Close() }()
 
 		if res.StatusCode != http.StatusCreated {
 			t.Fatalf("expected status %d, got %d", http.StatusCreated, res.StatusCode)

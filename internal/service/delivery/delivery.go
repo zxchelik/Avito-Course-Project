@@ -3,10 +3,11 @@ package delivery
 import (
 	"context"
 	"errors"
-	"github.com/Avito-courses/course-go-avito-zxchelik.git/internal/model"
-	"github.com/jackc/pgx/v5"
 	"log/slog"
 	"time"
+
+	"github.com/Avito-courses/course-go-avito-zxchelik.git/internal/model"
+	"github.com/jackc/pgx/v5"
 )
 
 type Service struct {
@@ -59,7 +60,7 @@ func (s *Service) Assign(ctx context.Context, orderID string) (*AssignmentResult
 	if err != nil {
 		return nil, err
 	}
-	defer tx.Rollback(ctx)
+	defer func() { _ = tx.Rollback(ctx) }()
 
 	courier, err := s.courierRepo.GetAvailableForUpdate(ctx, tx)
 	if err != nil {
@@ -111,7 +112,7 @@ func (s *Service) Unassign(ctx context.Context, orderID string) (*UnassignResult
 	if err != nil {
 		return nil, err
 	}
-	defer tx.Rollback(ctx)
+	defer func() { _ = tx.Rollback(ctx) }()
 
 	delivery, err := s.deliveryRepo.DeleteByOrderID(ctx, tx, orderID)
 	if err != nil {
@@ -146,7 +147,7 @@ func (s *Service) Release(ctx context.Context, orderID string) (*ReleaseResult, 
 	if err != nil {
 		return nil, err
 	}
-	defer tx.Rollback(ctx)
+	defer func() { _ = tx.Rollback(ctx) }()
 
 	delivery, err := s.deliveryRepo.GetByOrderID(ctx, tx, orderID)
 	if err != nil {

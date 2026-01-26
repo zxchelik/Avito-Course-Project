@@ -1,6 +1,7 @@
 package main
 
 import (
+	"log"
 	"math/rand"
 	"net/http"
 	"time"
@@ -24,25 +25,29 @@ var (
 	})
 )
 
-func simulateOperation() {
+func simulateOperation(rng *rand.Rand) {
 	start := time.Now()
 	defer func() {
 		duration := time.Since(start).Seconds()
 		opsDuration.Observe(duration)
 	}()
 
-	time.Sleep(time.Duration(100+rand.Intn(1900)) * time.Millisecond)
+	time.Sleep(time.Duration(100+rng.Intn(1900)) * time.Millisecond)
 	opsCounter.Inc()
 }
 
 func main() {
-	rand.Seed(time.Now().UnixNano())
+	rng := rand.New(rand.NewSource(time.Now().UnixNano()))
 
 	http.Handle("/metrics", promhttp.Handler())
-	go http.ListenAndServe(":2112", nil)
+	go func() {
+		if err := http.ListenAndServe(":2112", nil); err != nil {
+			log.Printf("metrics server stopped: %v", err)
+		}
+	}()
 
 	for {
-		simulateOperation()
+		simulateOperation(rng)
 		time.Sleep(5 * time.Second)
 	}
 }

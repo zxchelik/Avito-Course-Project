@@ -3,10 +3,11 @@ package courier
 import (
 	"encoding/json"
 	"errors"
-	courierservice "github.com/Avito-courses/course-go-avito-zxchelik.git/internal/service/courier"
-	"github.com/go-chi/chi/v5"
 	"net/http"
 	"strconv"
+
+	courierservice "github.com/Avito-courses/course-go-avito-zxchelik.git/internal/service/courier"
+	"github.com/go-chi/chi/v5"
 )
 
 type CourierController struct {

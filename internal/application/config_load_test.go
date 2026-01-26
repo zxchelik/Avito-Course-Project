@@ -47,7 +47,7 @@ server:
 	defer func() { flag.CommandLine = origCmd }()
 
 	_ = os.Setenv("CONFIG_PATH", configPath)
-	defer os.Unsetenv("CONFIG_PATH")
+	defer func() { _ = os.Unsetenv("CONFIG_PATH") }()
 
 	cfg := MustLoad()
 	if cfg.Server.DeliveryCheck != 10*time.Second {

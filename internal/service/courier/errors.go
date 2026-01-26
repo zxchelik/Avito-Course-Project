@@ -2,6 +2,7 @@ package courier
 
 import (
 	"errors"
+
 	"github.com/Avito-courses/course-go-avito-zxchelik.git/internal/model"
 )
 

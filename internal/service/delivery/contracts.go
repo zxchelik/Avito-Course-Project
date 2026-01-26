@@ -2,9 +2,10 @@ package delivery
 
 import (
 	"context"
+	"time"
+
 	"github.com/Avito-courses/course-go-avito-zxchelik.git/internal/model"
 	"github.com/jackc/pgx/v5"
-	"time"
 )
 
 type courierRepository interface {

@@ -4,6 +4,10 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"log/slog"
+	"net/http"
+	"time"
+
 	"github.com/Avito-courses/course-go-avito-zxchelik.git/internal/application"
 	ordergateway "github.com/Avito-courses/course-go-avito-zxchelik.git/internal/gateway/order"
 	courierrepo "github.com/Avito-courses/course-go-avito-zxchelik.git/internal/repository/courier"
@@ -14,9 +18,6 @@ import (
 	transportkafka "github.com/Avito-courses/course-go-avito-zxchelik.git/internal/transport/kafka"
 	orderassigner "github.com/Avito-courses/course-go-avito-zxchelik.git/internal/worker/order_assigner"
 	"github.com/Avito-courses/course-go-avito-zxchelik.git/pkg/logger"
-	"log/slog"
-	"net/http"
-	"time"
 )
 
 type Server struct {
@@ -45,12 +46,17 @@ func NewServer() (*Server, error) {
 	courierService := courierservice.NewCourierService(courierRepo)
 	deliveryService := deliveryservice.NewService(db.Pool, courierRepo, deliveryRepo, deliveryservice.NewDeliveryTimeFactory(), log)
 
-	router := SetupRouter(courierService, deliveryService, log)
+	router := SetupRouter(courierService, deliveryService, log, cfg.RateLimiter)
 
-	gatewayCtx, cancel := context.WithTimeout(context.Background(), cfg.Timeout)
+	gatewayCtx, cancel := context.WithTimeout(context.Background(), cfg.Server.Timeout)
 	defer cancel()
 	grpcAddr := fmt.Sprintf("%s:%d", cfg.OrderGateway.Host, cfg.OrderGateway.GRPCPort)
-	orderGateway, err := ordergateway.NewClient(gatewayCtx, grpcAddr, log)
+	orderGateway, err := ordergateway.NewClient(grpcAddr, log, ordergateway.RetryConfig{
+		Enabled:     cfg.OrderGateway.Retry.Enabled,
+		MaxAttempts: cfg.OrderGateway.Retry.MaxAttempts,
+		BaseDelay:   cfg.OrderGateway.Retry.BaseDelay,
+		MaxDelay:    cfg.OrderGateway.Retry.MaxDelay,
+	})
 	if err != nil {
 		return nil, err
 	}
@@ -74,9 +80,9 @@ func NewServer() (*Server, error) {
 		Http: &http.Server{
 			Addr:         cfg.Server.Address(),
 			Handler:      router,
-			ReadTimeout:  cfg.Timeout,
-			WriteTimeout: cfg.Timeout,
-			IdleTimeout:  cfg.IdleTimeout,
+			ReadTimeout:  cfg.Server.Timeout,
+			WriteTimeout: cfg.Server.Timeout,
+			IdleTimeout:  cfg.Server.IdleTimeout,
 		},
 		Log:             log,
 		Cfg:             cfg,
@@ -101,7 +107,7 @@ func (s *Server) Run(ctx context.Context) error {
 		}()
 	}
 	go func() {
-		s.Log.Info("starting server", slog.String("env", string(s.Cfg.Env)), slog.String("address", s.Cfg.Address()))
+		s.Log.Info("starting server", slog.String("env", string(s.Cfg.Env)), slog.String("address", s.Cfg.Server.Address()))
 		if err := s.Http.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
 			errCh <- err
 		}
@@ -122,7 +128,7 @@ func (s *Server) Run(ctx context.Context) error {
 }
 
 func (s *Server) Shutdown(ctx context.Context) {
-	s.Log.Info("shutting down server", slog.Int64("graceful_timeout_seconds", int64(s.Cfg.ShutdownTimeout/time.Second)))
+	s.Log.Info("shutting down server", slog.Int64("graceful_timeout_seconds", int64(s.Cfg.Server.ShutdownTimeout/time.Second)))
 	if err := s.Http.Shutdown(ctx); err != nil {
 		s.Log.Error("graceful shutdown failed", slog.String("error", err.Error()))
 	} else {

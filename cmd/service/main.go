@@ -2,9 +2,10 @@ package main
 
 import (
 	"context"
-	"github.com/Avito-courses/course-go-avito-zxchelik.git/internal/application/httpserver"
 	"os/signal"
 	"syscall"
+
+	"github.com/Avito-courses/course-go-avito-zxchelik.git/internal/application/httpserver"
 )
 
 func main() {
@@ -19,7 +20,7 @@ func main() {
 		return
 	}
 
-	shutdownCtx, cancel := context.WithTimeout(context.Background(), server.Cfg.ShutdownTimeout)
+	shutdownCtx, cancel := context.WithTimeout(context.Background(), server.Cfg.Server.ShutdownTimeout)
 	defer cancel()
 	server.Shutdown(shutdownCtx)
 }

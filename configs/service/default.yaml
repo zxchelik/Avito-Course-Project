@@ -11,6 +11,11 @@ order_gateway:
   grpc_port: 50051
   http_port: 8080
   verify_status: true
+  retry:
+    enabled: true
+    max_attempts: 3
+    base_delay: 150ms
+    max_delay: 800ms
 kafka:
   brokers: "kafka:9092"
   order_topic: "order.status.changed"
@@ -18,6 +23,11 @@ kafka:
   enabled: true
 features:
   order_polling_enabled: false
+rate_limiter:
+  enabled: true
+  mode: "ip"
+  rps: 5
+  burst: 5
 postgres:
   host: "db"
   port: 5432

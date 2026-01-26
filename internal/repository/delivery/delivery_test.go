@@ -113,7 +113,7 @@ func TestDeliveryRepository_CreateAndDelete(t *testing.T) {
 	if err != nil {
 		t.Fatalf("begin tx: %v", err)
 	}
-	defer tx.Rollback(ctx)
+	defer func() { _ = tx.Rollback(ctx) }()
 
 	created, err := repo.Create(ctx, tx, &model.Delivery{
 		CourierID: courierID,

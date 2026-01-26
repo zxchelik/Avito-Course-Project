@@ -1,0 +1,25 @@
+version: "2"
+run:
+  timeout: 3m
+linters:
+  enable:
+    - govet
+    - staticcheck
+    - errcheck
+    - unused
+    - gocritic
+formatters:
+  enable:
+    - gofmt
+    - goimports
+linters-settings:
+  staticcheck:
+    checks:
+      - "all"
+      - "-QF1008"
+issues:
+  exclude-use-default: false
+  exclude-rules:
+    - linters:
+        - staticcheck
+      text: "QF1008"

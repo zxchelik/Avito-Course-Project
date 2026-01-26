@@ -4,11 +4,11 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"github.com/Avito-courses/course-go-avito-zxchelik.git/internal/service/order_events"
 	"log/slog"
 	"strings"
 	"time"
 
+	"github.com/Avito-courses/course-go-avito-zxchelik.git/internal/service/order_events"
 	"github.com/IBM/sarama"
 )
 

@@ -7,6 +7,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
+	"github.com/Avito-courses/course-go-avito-zxchelik.git/internal/application"
 	"github.com/Avito-courses/course-go-avito-zxchelik.git/internal/service/courier"
 	"github.com/Avito-courses/course-go-avito-zxchelik.git/internal/service/delivery"
 )
@@ -19,7 +20,7 @@ func TestSetupRouter_Routes(t *testing.T) {
 	courierSvc := courier.NewCourierService(nil)
 	deliverySvc := delivery.NewService(nil, nil, nil, nil, nil)
 	log := slog.New(slog.NewTextHandler(io.Discard, nil))
-	r := SetupRouter(courierSvc, deliverySvc, log)
+	r := SetupRouter(courierSvc, deliverySvc, log, application.RateLimiter{})
 
 	req := httptest.NewRequest(http.MethodGet, "/ping", nil)
 	w := httptest.NewRecorder()

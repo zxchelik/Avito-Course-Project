@@ -3,21 +3,23 @@ package application
 import (
 	"flag"
 	"fmt"
-	"github.com/Avito-courses/course-go-avito-zxchelik.git/pkg/logger"
-	"github.com/ilyakaznacheev/cleanenv"
-	"github.com/joho/godotenv"
 	"log"
 	"os"
 	"time"
+
+	"github.com/Avito-courses/course-go-avito-zxchelik.git/pkg/logger"
+	"github.com/ilyakaznacheev/cleanenv"
+	"github.com/joho/godotenv"
 )
 
 type Config struct {
 	Env          logger.EnvString `yaml:"env" env-default:"local" env-required:"true"`
-	Postgres     `yaml:"postgres"`
-	Server       `yaml:"server"`
-	OrderGateway `yaml:"order_gateway"`
-	Kafka        `yaml:"kafka"`
-	Features     `yaml:"features"`
+	Postgres     Postgres         `yaml:"postgres"`
+	Server       Server           `yaml:"server"`
+	OrderGateway OrderGateway     `yaml:"order_gateway"`
+	RateLimiter  RateLimiter      `yaml:"rate_limiter"`
+	Kafka        Kafka            `yaml:"kafka"`
+	Features     Features         `yaml:"features"`
 }
 
 type Postgres struct {
@@ -55,6 +57,21 @@ type OrderGateway struct {
 	GRPCPort     int    `yaml:"grpc_port" env:"ORDER_SERVICE_GRPC_PORT" env-default:"50051"`
 	HTTPPort     int    `yaml:"http_port" env:"ORDER_SERVICE_HTTP_PORT" env-default:"8080"`
 	VerifyStatus bool   `yaml:"verify_status" env:"ORDER_GATEWAY_VERIFY_STATUS" env-default:"true"`
+	Retry        Retry  `yaml:"retry"`
+}
+
+type Retry struct {
+	Enabled     bool          `yaml:"enabled" env:"ORDER_GATEWAY_RETRY_ENABLED" env-default:"true"`
+	MaxAttempts int           `yaml:"max_attempts" env:"ORDER_GATEWAY_RETRY_MAX_ATTEMPTS" env-default:"3"`
+	BaseDelay   time.Duration `yaml:"base_delay" env:"ORDER_GATEWAY_RETRY_BASE_DELAY" env-default:"150ms"`
+	MaxDelay    time.Duration `yaml:"max_delay" env:"ORDER_GATEWAY_RETRY_MAX_DELAY" env-default:"800ms"`
+}
+
+type RateLimiter struct {
+	Enabled bool    `yaml:"enabled" env:"RATE_LIMIT_ENABLED" env-default:"true"`
+	Mode    string  `yaml:"mode" env:"RATE_LIMIT_MODE" env-default:"ip"`
+	RPS     float64 `yaml:"rps" env:"RATE_LIMIT_RPS" env-default:"5"`
+	Burst   int     `yaml:"burst" env:"RATE_LIMIT_BURST" env-default:"5"`
 }
 
 type Kafka struct {

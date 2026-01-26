@@ -3,12 +3,13 @@ package courier
 import (
 	"context"
 	"errors"
+	"strings"
+	"time"
+
 	"github.com/Avito-courses/course-go-avito-zxchelik.git/internal/model"
 	sq "github.com/Masterminds/squirrel"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
-	"strings"
-	"time"
 )
 
 const (
