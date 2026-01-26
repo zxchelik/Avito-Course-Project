@@ -48,8 +48,6 @@ func NewServer() (*Server, error) {
 
 	router := SetupRouter(courierService, deliveryService, log, cfg.RateLimiter)
 
-	gatewayCtx, cancel := context.WithTimeout(context.Background(), cfg.Server.Timeout)
-	defer cancel()
 	grpcAddr := fmt.Sprintf("%s:%d", cfg.OrderGateway.Host, cfg.OrderGateway.GRPCPort)
 	orderGateway, err := ordergateway.NewClient(grpcAddr, log, ordergateway.RetryConfig{
 		Enabled:     cfg.OrderGateway.Retry.Enabled,
