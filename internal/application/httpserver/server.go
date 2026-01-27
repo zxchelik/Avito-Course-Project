@@ -22,6 +22,7 @@ import (
 
 type Server struct {
 	Http            *http.Server
+	Pprof           *http.Server
 	Log             *slog.Logger
 	Cfg             *application.Config
 	DeliveryService *deliveryservice.Service
@@ -74,6 +75,14 @@ func NewServer() (*Server, error) {
 		}
 	}
 
+	var pprofServer *http.Server
+	if cfg.Pprof.Enabled {
+		pprofServer = newPprofServer(cfg.Pprof)
+		pprofServer.ReadTimeout = cfg.Server.Timeout
+		pprofServer.WriteTimeout = cfg.Server.Timeout
+		pprofServer.IdleTimeout = cfg.Server.IdleTimeout
+	}
+
 	return &Server{
 		Http: &http.Server{
 			Addr:         cfg.Server.Address(),
@@ -82,6 +91,7 @@ func NewServer() (*Server, error) {
 			WriteTimeout: cfg.Server.Timeout,
 			IdleTimeout:  cfg.Server.IdleTimeout,
 		},
+		Pprof:           pprofServer,
 		Log:             log,
 		Cfg:             cfg,
 		DeliveryService: deliveryService,
@@ -92,7 +102,7 @@ func NewServer() (*Server, error) {
 }
 
 func (s *Server) Run(ctx context.Context) error {
-	errCh := make(chan error, 1)
+	errCh := make(chan error, 2)
 	go s.DeliveryService.StartOverdueWatcher(ctx, s.Cfg.Server.DeliveryCheck)
 	if s.Cfg.Features.OrderPollingEnabled {
 		go s.OrderWorker.Start(ctx)
@@ -109,8 +119,15 @@ func (s *Server) Run(ctx context.Context) error {
 		if err := s.Http.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
 			errCh <- err
 		}
-		close(errCh)
 	}()
+	if s.Pprof != nil {
+		go func() {
+			s.Log.Info("starting pprof server", slog.String("address", s.Pprof.Addr))
+			if err := s.Pprof.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
+				errCh <- err
+			}
+		}()
+	}
 
 	select {
 	case <-ctx.Done():
@@ -131,6 +148,11 @@ func (s *Server) Shutdown(ctx context.Context) {
 		s.Log.Error("graceful shutdown failed", slog.String("error", err.Error()))
 	} else {
 		s.Log.Info("server stopped gracefully")
+	}
+	if s.Pprof != nil {
+		if err := s.Pprof.Shutdown(ctx); err != nil {
+			s.Log.Error("pprof shutdown failed", slog.String("error", err.Error()))
+		}
 	}
 	if err := s.OrderGateway.Close(); err != nil {
 		s.Log.Error("order gateway close failed", slog.String("error", err.Error()))

@@ -16,6 +16,7 @@ type Config struct {
 	Env          logger.EnvString `yaml:"env" env-default:"local" env-required:"true"`
 	Postgres     Postgres         `yaml:"postgres"`
 	Server       Server           `yaml:"server"`
+	Pprof        Pprof            `yaml:"pprof"`
 	OrderGateway OrderGateway     `yaml:"order_gateway"`
 	RateLimiter  RateLimiter      `yaml:"rate_limiter"`
 	Kafka        Kafka            `yaml:"kafka"`
@@ -50,6 +51,18 @@ type Server struct {
 
 func (s *Server) Address() string {
 	return fmt.Sprintf("%s:%d", s.Host, s.Port)
+}
+
+type Pprof struct {
+	Enabled  bool   `yaml:"enabled" env:"PPROF_ENABLED" env-default:"false"`
+	Host     string `yaml:"host" env:"PPROF_HOST" env-default:"127.0.0.1"`
+	Port     int    `yaml:"port" env:"PPROF_PORT" env-default:"6060"`
+	User     string `yaml:"user" env:"PPROF_USER" env-default:""`
+	Password string `yaml:"password" env:"PPROF_PASSWORD" env-default:""`
+}
+
+func (p *Pprof) Address() string {
+	return fmt.Sprintf("%s:%d", p.Host, p.Port)
 }
 
 type OrderGateway struct {

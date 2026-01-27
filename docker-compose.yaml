@@ -17,6 +17,7 @@ services:
     build: .
     ports:
       - "${COURIER_PORT}:${LOCALHOST}"
+      - "${PPROF_PORT}:6060"
     env_file:
       - .env
     networks:
