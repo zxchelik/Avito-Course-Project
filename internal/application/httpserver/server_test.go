@@ -52,11 +52,22 @@ func startPostgres(t *testing.T) (testcontainers.Container, *pgxpool.Pool, strin
 	if err != nil {
 		t.Fatalf("create pool: %v", err)
 	}
-	if err := pool.Ping(ctx); err != nil {
-		t.Fatalf("ping: %v", err)
-	}
+	waitForPostgres(t, ctx, pool)
 
 	return container, pool, host, port.Port()
+}
+
+func waitForPostgres(t *testing.T, ctx context.Context, pool *pgxpool.Pool) {
+	t.Helper()
+	deadline := time.Now().Add(10 * time.Second)
+	for {
+		if err := pool.Ping(ctx); err == nil {
+			return
+		} else if time.Now().After(deadline) {
+			t.Fatalf("postgres not ready after 10s: %v", err)
+		}
+		time.Sleep(100 * time.Millisecond)
+	}
 }
 
 func writeConfig(t *testing.T, host, port, path string) {
@@ -113,6 +124,8 @@ func TestNewServerAndShutdown(t *testing.T) {
 
 	_ = os.Setenv("CONFIG_PATH", configPath)
 	defer func() { _ = os.Unsetenv("CONFIG_PATH") }()
+	_ = os.Setenv("KAFKA_ENABLED", "false")
+	defer func() { _ = os.Unsetenv("KAFKA_ENABLED") }()
 
 	srv, err := NewServer()
 	if err != nil {
